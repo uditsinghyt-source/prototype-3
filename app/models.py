@@ -12,9 +12,13 @@ class User(UserMixin, db.Model):
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
     email_verified = db.Column(db.Boolean, default=False)
 
-    # Placeholder for future phases
-    # full_name = db.Column(db.String(64))
-    # phone_number = ...
+    # New fields for HireSense
+    full_name = db.Column(db.String(64))
+    linkedin_url = db.Column(db.String(256))
+    languages = db.Column(db.Text) # JSON or comma-separated string
+    profession = db.Column(db.String(64)) # e.g., 'Software Engineer'
+    preferences = db.Column(db.Text) # JSON or text description
+    resume_filename = db.Column(db.String(256))
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)

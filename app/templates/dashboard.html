@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-3 mb-4">
+        <div class="list-group">
+            <a href="{{ url_for('dashboard') }}" class="list-group-item list-group-item-action active">
+                Dashboard
+            </a>
+            <!-- Links for future features -->
+            <a href="#" class="list-group-item list-group-item-action">Profile</a>
+            <a href="#" class="list-group-item list-group-item-action">Search Jobs</a>
+            <a href="#" class="list-group-item list-group-item-action">Subscription</a>
+            <a href="#" class="list-group-item list-group-item-action">Settings</a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="col-md-9">
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                   <!-- Profile Pic Placeholder -->
+                   <div class="me-3 bg-secondary rounded-circle d-flex align-items-center justify-content-center text-white" style="width: 64px; height: 64px; font-size: 24px;">
+                        {{ current_user.email[0].upper() }}
+                   </div>
+                   <div>
+                       <h3 class="card-title mb-0">Welcome, {{ current_user.full_name or current_user.email }}</h3>
+                       {% if current_user.linkedin_url %}
+                       <a href="{{ current_user.linkedin_url }}" target="_blank" class="small">LinkedIn Profile</a>
+                       {% endif %}
+                   </div>
+                   <div class="ms-auto">
+                       <!-- Notification Icon -->
+                       <button class="btn btn-outline-secondary position-relative">
+                           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-bell" viewBox="0 0 16 16">
+                                <path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2zM8 1.918l-.797.161A4.002 4.002 0 0 0 4 6c0 .628-.134 2.197-.459 3.742-.16.767-.376 1.566-.663 2.258h10.244c-.287-.692-.502-1.49-.663-2.258C12.134 8.197 12 6.628 12 6a4.002 4.002 0 0 0-3.203-3.92L8 1.917zM14.22 12c.223.447.481.801.78 1H1c.299-.199.557-.553.78-1C2.68 10.2 3 6.88 3 6c0-2.42 1.72-4.44 4.005-4.901a1 1 0 1 1 1.99 0A5.002 5.002 0 0 1 13 6c0 .88.32 4.2 1.22 6z"/>
+                           </svg>
+                           <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                               1
+                           </span>
+                       </button>
+                   </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                Upload your CV
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="formFile" class="form-label">Choose PDF or Word document</label>
+                        <input class="form-control" type="file" id="formFile" name="file">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Upload</button>
+                </form>
+                {% if current_user.resume_filename %}
+                <div class="mt-3">
+                    <p class="text-success">Current CV: {{ current_user.resume_filename }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+         <div class="card">
+            <div class="card-header">
+                Next Steps
+            </div>
+            <div class="card-body">
+                <p>Complete your profile to start matching with jobs.</p>
+                <!-- Placeholder link for now -->
+                <a href="/profile_setup" class="btn btn-success">Complete Profile</a>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="row mt-4">
+        <!-- Main Interview Area -->
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Interview Session</h5>
+                    <span id="question-counter" class="badge bg-primary">Question 1/10</span>
+                </div>
+                <div class="card-body">
+                    <h4 id="question-text" class="mb-4">Tell me about yourself and your experience with Python.</h4>
+
+                    <!-- Video Feed -->
+                    <div class="ratio ratio-16x9 bg-dark mb-3 position-relative">
+                        <video id="videoElement" autoplay playsinline muted></video>
+                        <canvas id="canvasElement" class="position-absolute top-0 start-0 w-100 h-100"></canvas>
+                        <div id="ai-status" class="position-absolute bottom-0 start-0 p-2 text-white bg-dark bg-opacity-50 w-100">
+                            AI Status: Initializing...
+                        </div>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="d-flex justify-content-center gap-2">
+                        <button id="start-btn" class="btn btn-success">Start Answer (mic)</button>
+                        <button id="stop-btn" class="btn btn-danger" disabled>Stop Answer</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <h5>Your Answer (Transcribed):</h5>
+                    <p id="transcription-text" class="text-muted fst-italic">Waiting for speech...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar / AI Insights -->
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    AI Monitoring
+                </div>
+                <ul class="list-group list-group-flush" id="warnings-list">
+                    <li class="list-group-item">People detected: <span id="person-count">0</span></li>
+                    <li class="list-group-item">Electronic devices: <span id="device-count">0</span></li>
+                    <li class="list-group-item">Eye Contact: <span id="eye-contact">Unknown</span></li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    Live Score
+                </div>
+                <div class="card-body text-center">
+                    <h1 id="score-display" class="display-4">--</h1>
+                    <p id="feedback-display">Submit an answer to get feedback.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Start Modal -->
+<div class="modal fade" id="startModal" tabindex="-1" aria-labelledby="startModalLabel" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="startModalLabel">Ready for Interview?</h5>
+      </div>
+      <div class="modal-body">
+        <p>This interview will use your camera and microphone.</p>
+        <p>Our AI will monitor:</p>
+        <ul>
+            <li>Presence of other people</li>
+            <li>Electronic devices</li>
+            <li>Your answers (analyzed by Gemini)</li>
+        </ul>
+        <p>Are you ready to begin?</p>
+      </div>
+      <div class="modal-footer">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Cancel</a>
+        <button type="button" class="btn btn-primary" id="confirm-start-btn">I'm Ready</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Load Scripts -->
+<!-- TensorFlow.js and COCO-SSD -->
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd"></script>
+
+<script src="{{ url_for('static', filename='js/interview.js') }}"></script>
+{% endblock %}

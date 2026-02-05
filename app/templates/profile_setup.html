@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card mt-4">
+            <div class="card-header">
+                <h3>Complete Your Profile</h3>
+            </div>
+            <div class="card-body">
+                <form action="" method="post">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.full_name.label(class="form-label") }}
+                        {{ form.full_name(class="form-control") }}
+                        {% for error in form.full_name.errors %}
+                        <span class="text-danger">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.linkedin_url.label(class="form-label") }}
+                        {{ form.linkedin_url(class="form-control") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.languages.label(class="form-label") }}
+                        {{ form.languages(class="form-control") }}
+                        <div class="form-text">e.g., English, Spanish, Python, Java</div>
+                    </div>
+                    <div class="mb-3">
+                        {{ form.profession.label(class="form-label") }}
+                        {{ form.profession(class="form-control") }}
+                        <div class="form-text">What role are you targeting?</div>
+                    </div>
+                    <div class="mb-3">
+                        {{ form.preferences.label(class="form-label") }}
+                        {{ form.preferences(class="form-control", rows=3) }}
+                    </div>
+                    <div class="d-grid">
+                        {{ form.submit(class="btn btn-primary btn-lg") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
