@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="p-5 mb-4 bg-light rounded-3">
+  <div class="container-fluid py-5">
+    <h1 class="display-5 fw-bold">HireSense</h1>
+    <p class="col-md-8 fs-4">Intelligent Resume Screening & Interview Evaluation Platform</p>
+    <p>Practice interviews with AI evaluation, get real-time feedback, and improve your chances of getting hired.</p>
+    {% if current_user.is_anonymous %}
+    <a class="btn btn-primary btn-lg" href="{{ url_for('signup') }}" role="button">Get Started</a>
+    <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('login') }}" role="button">Login</a>
+    {% else %}
+    <p>Welcome back, {{ current_user.email }}!</p>
+    <a class="btn btn-success btn-lg" href="#" role="button">Go to Dashboard</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
