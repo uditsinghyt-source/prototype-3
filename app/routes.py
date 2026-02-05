@@ -1,9 +1,12 @@
-from flask import render_template, flash, redirect, url_for, request
+import os
+import random
+from werkzeug.utils import secure_filename
+from flask import render_template, flash, redirect, url_for, request, jsonify
 from flask_login import current_user, login_user, logout_user, login_required
 from urllib.parse import urlsplit
 from app import app, db
 from app.models import User
-from app.forms import LoginForm, RegistrationForm, ResetPasswordRequestForm, ResetPasswordForm
+from app.forms import LoginForm, RegistrationForm, ResetPasswordRequestForm, ResetPasswordForm, ProfileSetupForm
 
 @app.route('/')
 @app.route('/index')
@@ -31,6 +34,47 @@ def login():
 def logout():
     logout_user()
     return redirect(url_for('index'))
+
+@app.route('/dashboard', methods=['GET', 'POST'])
+@login_required
+def dashboard():
+    if request.method == 'POST':
+        if 'file' not in request.files:
+            flash('No file part')
+            return redirect(request.url)
+        file = request.files['file']
+        if file.filename == '':
+            flash('No selected file')
+            return redirect(request.url)
+        if file:
+            filename = secure_filename(file.filename)
+            file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
+            current_user.resume_filename = filename
+            db.session.commit()
+            flash('CV Uploaded Successfully')
+            return redirect(url_for('dashboard'))
+    return render_template('dashboard.html', title='Dashboard')
+
+@app.route('/profile_setup', methods=['GET', 'POST'])
+@login_required
+def profile_setup():
+    form = ProfileSetupForm()
+    if form.validate_on_submit():
+        current_user.full_name = form.full_name.data
+        current_user.linkedin_url = form.linkedin_url.data
+        current_user.languages = form.languages.data
+        current_user.profession = form.profession.data
+        current_user.preferences = form.preferences.data
+        db.session.commit()
+        flash('Profile updated successfully!')
+        return redirect(url_for('dashboard'))
+    elif request.method == 'GET':
+        form.full_name.data = current_user.full_name
+        form.linkedin_url.data = current_user.linkedin_url
+        form.languages.data = current_user.languages
+        form.profession.data = current_user.profession
+        form.preferences.data = current_user.preferences
+    return render_template('profile_setup.html', title='Profile Setup', form=form)
 
 @app.route('/signup', methods=['GET', 'POST'])
 def signup():
@@ -105,3 +149,41 @@ def reset_password(token):
         flash('Your password has been reset.')
         return redirect(url_for('login'))
     return render_template('reset_password.html', title='Reset Password', form=form)
+
+def mock_gemini_score(text):
+    """
+    Simulates sending text to Gemini and receiving a score and feedback.
+    """
+    # Simulate processing time or logic
+    score = random.randint(60, 95)
+    feedback_options = [
+        "Good answer, but could be more specific.",
+        "Excellent use of terminology.",
+        "A bit vague, try to provide examples.",
+        "Solid understanding demonstrated.",
+        "Needs more depth in the technical explanation."
+    ]
+    feedback = random.choice(feedback_options)
+    return score, feedback
+
+@app.route('/interview')
+@login_required
+def interview():
+    return render_template('interview.html', title='Interview Session')
+
+@app.route('/api/submit_answer', methods=['POST'])
+@login_required
+def submit_answer():
+    data = request.get_json()
+    answer_text = data.get('answer', '')
+
+    if not answer_text:
+        return jsonify({'error': 'No answer provided'}), 400
+
+    score, feedback = mock_gemini_score(answer_text)
+
+    return jsonify({
+        'score': score,
+        'feedback': feedback,
+        'status': 'success'
+    })
